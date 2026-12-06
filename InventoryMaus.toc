@@ -1,0 +1,11 @@
+## Interface: 11509
+## Title: InventoryMaus
+## Notes: Exports bags and cached bank contents to JSON via /xport
+## Author: You
+## Version: 1.1
+## SavedVariablesPerCharacter: InventoryMaus_BankCache
+
+ItemSets.lua
+Scanner.lua
+UI.lua
+InventoryMaus.lua
