@@ -21,10 +21,14 @@ eventFrame:RegisterEvent("BAG_UPDATE")
 eventFrame:SetScript("OnEvent", function(_, event, arg1)
     if event == "ADDON_LOADED" and arg1 == addonName then
         InventoryMaus_BankCache = InventoryMaus_BankCache or {}
+        InventoryMaus_Settings = InventoryMaus_Settings or { minimapAngle = 220 }
+        ns.UpdateMinimapButtonPosition()
     elseif event == "PLAYER_ENTERING_WORLD" then
         ns.UpdateBagCache()
+        ns.UpdateMinimapButtonPosition()
     elseif event == "BANKFRAME_OPENED" then
         ns.isBankOpen = true
+        -- ns.AttachBankButton()
         ns.UpdateBagCache()
         ns.UpdateBankCache()
     elseif event == "BANKFRAME_CLOSED" then

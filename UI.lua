@@ -20,7 +20,6 @@ local filterCheckboxes = {}
 local csvCheckbox
 local editBox
 
--- Helper: returns sorted filter names from ns.FILTERS
 local function getSortedFilterKeys()
     local keys = {}
     for k in pairs(ns.FILTERS or {}) do
@@ -30,7 +29,6 @@ local function getSortedFilterKeys()
     return keys
 end
 
--- Helper: reads checked filter boxes and runs export
 function ns.RunUIExport()
     local activeFilters = {}
     local activeFilterNames = {}
@@ -52,6 +50,14 @@ function ns.RunUIExport()
     else
         local jsonOutput = ns.GenerateJSON(activeFilters, activeFilterNames)
         ns.ShowPopup(string.format("InventoryMaus — JSON [%s]", label), jsonOutput)
+    end
+end
+
+function ns.ToggleUI()
+    if frame:IsShown() then
+        frame:Hide()
+    else
+        ns.RunUIExport()
     end
 end
 
@@ -90,7 +96,6 @@ for idx, key in ipairs(filterKeys) do
     filterCheckboxes[key] = cb
 end
 
--- Adjust control panel height based on number of filter rows
 local totalRows = math.max(1, math.ceil(#filterKeys / cols))
 local gridBottomOffset = 18 + (totalRows * rowHeight)
 
@@ -176,7 +181,6 @@ selectAllBtn:SetScript("OnClick", function()
     editBox:HighlightText()
 end)
 
--- Syncs UI checkboxes when opened via slash command arguments (e.g., /xport herbs csv)
 function ns.SyncUIState(selectedFilterNames, isCSV)
     local lookup = {}
     for _, name in ipairs(selectedFilterNames or {}) do
@@ -197,3 +201,100 @@ function ns.ShowPopup(titleText, bodyText)
     editBox:HighlightText()
     editBox:SetFocus()
 end
+
+--------------------------------------------------------------------------------
+-- Draggable Minimap Button
+--------------------------------------------------------------------------------
+local minimapBtn = CreateFrame("Button", "InventoryMausMinimapButton", Minimap)
+minimapBtn:SetSize(32, 32)
+minimapBtn:SetFrameStrata("MEDIUM")
+minimapBtn:SetFrameLevel(8)
+minimapBtn:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+local overlay = minimapBtn:CreateTexture(nil, "OVERLAY")
+overlay:SetSize(53, 53)
+overlay:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+overlay:SetPoint("TOPLEFT")
+
+local icon = minimapBtn:CreateTexture(nil, "BACKGROUND")
+icon:SetSize(20, 20)
+icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_10_Blue")
+icon:SetPoint("CENTER", 0, 1)
+
+function ns.UpdateMinimapButtonPosition()
+    local angle = (InventoryMaus_Settings and InventoryMaus_Settings.minimapAngle) or 220
+    local rad = math.rad(angle)
+    local radius = 80
+    minimapBtn:ClearAllPoints()
+    minimapBtn:SetPoint("CENTER", Minimap, "CENTER", math.cos(rad) * radius, math.sin(rad) * radius)
+end
+
+minimapBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+minimapBtn:SetScript("OnClick", function(_, button)
+    if button == "RightButton" then
+        ns.SyncUIState({}, true)
+        ns.RunUIExport()
+    else
+        ns.ToggleUI()
+    end
+end)
+
+minimapBtn:RegisterForDrag("LeftButton")
+minimapBtn:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+        local mx, my = Minimap:GetCenter()
+        local cx, cy = GetCursorPosition()
+        local scale = Minimap:GetEffectiveScale()
+        cx, cy = cx / scale, cy / scale
+        local angle = math.deg(math.atan2(cy - my, cx - mx))
+        InventoryMaus_Settings = InventoryMaus_Settings or {}
+        InventoryMaus_Settings.minimapAngle = angle
+        ns.UpdateMinimapButtonPosition()
+    end)
+end)
+
+minimapBtn:SetScript("OnDragStop", function(self)
+    self:SetScript("OnUpdate", nil)
+end)
+
+minimapBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("InventoryMaus", 0, 1, 0)
+    GameTooltip:AddLine("Left-Click: Open / Close Exporter UI", 1, 1, 1)
+    GameTooltip:AddLine("Right-Click: Quick CSV Export (All)", 1, 1, 1)
+    GameTooltip:AddLine("Drag: Move Minimap Button", 0.7, 0.7, 0.7)
+    GameTooltip:Show()
+end)
+
+minimapBtn:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+end)
+
+--------------------------------------------------------------------------------
+-- Bank Frame Button
+--------------------------------------------------------------------------------
+-- function ns.AttachBankButton()
+--     if not BankFrame or BankFrame.InventoryMausBtn then
+--         return
+--     end
+
+--     local bankBtn = CreateFrame("Button", "InventoryMausBankButton", BankFrame, "UIPanelButtonTemplate")
+--     bankBtn:SetSize(92, 22)
+--     bankBtn:SetText("Export Maus")
+--     bankBtn:SetPoint("TOPRIGHT", BankFrame, "TOPRIGHT", -42, -42)
+--     bankBtn:SetScript("OnClick", function()
+--         ns.UpdateBagCache()
+--         ns.UpdateBankCache()
+--         ns.RunUIExport()
+--     end)
+--     bankBtn:SetScript("OnEnter", function(self)
+--         GameTooltip:SetOwner(self, "ANCHOR_TOP")
+--         GameTooltip:AddLine("InventoryMaus", 0, 1, 0)
+--         GameTooltip:AddLine("Cache & export bags + live bank contents", 1, 1, 1)
+--         GameTooltip:Show()
+--         end)
+--     bankBtn:SetScript("OnLeave", function()
+--         GameTooltip:Hide()
+--         end)
+--     BankFrame.InventoryMausBtn = bankBtn
+-- end

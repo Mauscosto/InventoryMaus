@@ -1,7 +1,7 @@
 ## Interface: 11509
 ## Title: InventoryMaus
-## Notes: Exports bags and cached bank contents to JSON via /xport
-## Author: You
+## Notes: Exports bags and cached bank contents to JSON or CSV via /xport
+## Author: Mauscosto
 ## Version: 1.1
 ## SavedVariablesPerCharacter: InventoryMaus_BankCache
 
