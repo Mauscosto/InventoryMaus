@@ -2,10 +2,10 @@ local addonName, ns = ...
 
 local function printHelp()
     print("|cff00ff00InventoryMaus Commands:|r")
-    print("  |cffffcc00/xport|r — Export bags and cached/live bank items to JSON.")
-    print("  |cffffcc00/xport csv|r — Export bags and cached/live bank items to CSV.")
-    print("  |cffffcc00/xport <filters> [csv]|r — Export matching categories (e.g., |cffffffff/xport herbs,asgconsumes csv|r).")
-    print("  |cffffcc00/xport debug|r — Open popup with copy-pasteable |cffffffff[itemID]=true|r lines for |cffffffffItemSets.lua|r.")
+    print("  |cffffcc00/xport|r — Open the InventoryMaus UI and export all items.")
+    print("  |cffffcc00/xport csv|r — Open the UI in CSV export mode.")
+    print("  |cffffcc00/xport <filters> [csv]|r — Pre-select filters (e.g., |cffffffff/xport herbs,asgconsumes csv|r).")
+    print("  |cffffcc00/xport debug|r — Show copy-pasteable |cffffffff[itemID]=true|r lines for |cffffffffItemSets.lua|r.")
     print("  |cffffcc00/xport help|r — Show this help message.")
     print("|cff00ff00Available Filters:|r " .. ns.GetAvailableFilterNames())
 end
@@ -55,7 +55,7 @@ SlashCmdList["INVENTORYMAUS"] = function(msg)
     end
 
     if rawInput == "debug" then
-        ns.ShowPopup("InventoryMaus Debug (Ctrl+C to Copy)", ns.GenerateDebugText())
+        ns.ShowPopup("InventoryMaus — Debug Item IDs", ns.GenerateDebugText())
         return
     end
 
@@ -63,7 +63,7 @@ SlashCmdList["INVENTORYMAUS"] = function(msg)
     local activeFilters = {}
     local activeFilterNames = {}
 
-    if rawInput ~= "" then
+    if rawInput ~= "" and rawInput ~= "ui" then
         for token in rawInput:gmatch("[^,%s]+") do
             if token == "csv" then
                 useCSV = true
@@ -79,13 +79,6 @@ SlashCmdList["INVENTORYMAUS"] = function(msg)
         end
     end
 
-    local filterLabel = #activeFilterNames > 0 and table.concat(activeFilterNames, ", ") or "all"
-
-    if useCSV then
-        local csvOutput = ns.GenerateCSV(activeFilters)
-        ns.ShowPopup(string.format("InventoryMaus CSV [%s]", filterLabel), csvOutput)
-    else
-        local jsonOutput = ns.GenerateJSON(activeFilters, activeFilterNames)
-        ns.ShowPopup(string.format("InventoryMaus JSON [%s]", filterLabel), jsonOutput)
-    end
+    ns.SyncUIState(activeFilterNames, useCSV)
+    ns.RunUIExport()
 end
