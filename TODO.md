@@ -1,1 +1,4 @@
 - implement UI for xport
+  - Live Filter Checkboxes: Every category from ItemSets.lua (asgconsumes, cloth, herbs, leather, ore) plus consumable and tradegoods appears automatically as a clickable checkbox, toggling any checkbox immediately regenerates and highlights the output
+  - Instant Format Switch: Check or uncheck CSV Format to switch between JSON and CSV without retyping slash commands.
+  - Action Buttons: Includes Debug IDs (for grabbing [itemID]=true lines), Refresh (re-scans bags/bank), Clear Filters, Select All, and Close.
